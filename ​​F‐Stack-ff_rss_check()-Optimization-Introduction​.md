@@ -87,5 +87,6 @@ This optimization of `ff_rss_check()` is a typical example of F-Stack's pursuit 
 
 ---
 *Note: The initial version of the Chinese document was generated using DeepSeek AI and then manually adjusted. Illustrations were generated and modified by Yuanbao based on human-provided prompts. This English translation aims to faithfully represent the content and structure of the provided Chinese document.*
-*Translated by Yuanbao based on the original Chinese document provided by the user.*
+
+*Translated by Yuanbao based on the []().*
 ***
