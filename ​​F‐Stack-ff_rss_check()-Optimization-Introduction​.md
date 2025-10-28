@@ -53,9 +53,12 @@ rss_tbl=0,192.168.2.10,80,192.168.1.10;0,192.168.2.11,80,192.168.1.10;0,192.168.
 **5. Performance Improvement**
 According to internal test data, this optimization brought significant performance improvements:
 *   **Test Scenario:** A client (wrk) sends HTTP requests to F-Stack Nginx using persistent connections. F-Stack Nginx is set up as a reverse proxy, acting as a client to frequently initiate short TCP connections (without keep-alive) to multiple upstream servers.
-![alt](https://lovelyping.com/wp-content/uploads/2025/10/image.png)
+![alt](https://mmbiz.qpic.cn/mmbiz_png/3lHFGpicod6gVW8iaMHawsmFdFcOg7sbJiayUtQicZufQUPxx9UnoTXB3pvFvkW2zfEd98rdOpP2HribJHib2uZ9Eg6A/640?wx_fmt=png&from=appmsg&watermark=1&tp=webp&wxfrom=5&wx_lazy=1#imgIndex=0)
+
 *   **Test Data:** As shown in the table below.
-![alt](https://lovelyping.com/wp-content/uploads/2025/10/pic5.png)
+
+![alt](https://lovelyping.com/wp-content/uploads/2025/10/pic5-1.png)
+
 ***
 
 *   **Typical QPS improvement** is about **2-6%**, and the improvement ratio tends to increase with the number of processes because more processes mean the original dynamic `ff_rss_check()` calculation requires more attempts on average.
@@ -63,15 +66,24 @@ According to internal test data, this optimization brought significant performan
     *   **[Note]** Different upstream server configurations (quantity, IP, ports, etc.) might cause similar issues with different process counts. In this test scenario, the problem appeared with 8 or 16 processes. The exact reason is not yet fully clarified, but checks related to the static table, port occupancy, and requests were normal.
     *   The tables below show the statistics of `ff_rss_check()` call counts for 8 and 12 process Nginx. It's evident that the number of random selection attempts for 8 cores significantly exceeds the mathematical expectation (should be around 8-12 attempts). The same applies to 16 cores.
         *   `randomtime` refers to the kernel parameter `net.inet.ip.portrange.randomtime` setting. Due to F-Stack's characteristics, completely random source port selection works better when acting as a client, and F-Stack doesn't require high randomness – an earlier optimization already replaced the random function with a much faster pseudo-random one.
+
 ![alt](https://lovelyping.com/wp-content/uploads/2025/10/pic6.png)
+
 *   **Perf top Screenshots:**
-![alt](https://lovelyping.com/wp-content/uploads/2025/10/8_norandom.png)
+
+![alt](https://mmbiz.qpic.cn/mmbiz_png/3lHFGpicod6gVW8iaMHawsmFdFcOg7sbJiayQV8a4fZdBXNTF1gyTScqbSQLcCIHh13icicJvTuvCdWv6sNznrVI8vQ/640?wx_fmt=png&from=appmsg&watermark=1&tp=webp&wxfrom=5&wx_lazy=1#imgIndex=1)
+
     *   8 processes, intermittent randomness (mostly non-random): Very high number of `ff_rss_check()` calls, significant hotspot.
-![alt](https://lovelyping.com/wp-content/uploads/2025/10/8_random.png)
+
+![alt](https://mmbiz.qpic.cn/mmbiz_png/3lHFGpicod6gVW8iaMHawsmFdFcOg7sbJiazCibuG0OrBdMdC5KRg1RYA5KKiayICEPahxSrj5uOazYSQkf0mic4L3Tw/640?wx_fmt=png&from=appmsg&watermark=1&tp=webp&wxfrom=5&wx_lazy=1#imgIndex=2)
+
     *   8 processes, fully random: Number of `ff_rss_check()` calls and hotspot reduced.
-![alt](https://lovelyping.com/wp-content/uploads/2025/10/12.png)
+
+![alt](https://mmbiz.qpic.cn/mmbiz_png/3lHFGpicod6gVW8iaMHawsmFdFcOg7sbJiaV2b1R6ILE7G2FhYttWeVEy3IuKA6NMqEhthonhgOK5W0k4wTzfzgicg/640?wx_fmt=png&from=appmsg&watermark=1&tp=webp&wxfrom=5&wx_lazy=1#imgIndex=3)
+
     *   12 processes: `ff_rss_check()` hotspot decreases substantially.
 *   **QPS Performance Comparison:** 8 processes, intermittent randomness vs. fully random port selection.
+
 ![alt](https://lovelyping.com/wp-content/uploads/2025/10/pic7.png)
 
 **6. Other Parameter Optimizations and Adjustments**
@@ -88,5 +100,5 @@ This optimization of `ff_rss_check()` is a typical example of F-Stack's pursuit 
 ---
 *Note: The initial version of the Chinese document was generated using DeepSeek AI and then manually adjusted. Illustrations were generated and modified by Yuanbao based on human-provided prompts. This English translation aims to faithfully represent the content and structure of the provided Chinese document.*
 
-*Translated by Yuanbao based on the []().*
+*Translated by Yuanbao based on the [F-Stack ff_rss_check()优化介绍](https://mp.weixin.qq.com/s/x5wWecqEKWGdcVbhne78tw).*
 ***
